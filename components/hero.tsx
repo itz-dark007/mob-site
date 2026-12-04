@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { AmkaLogo } from "@/components/amka-logo";
 import { GithubIcon, LinkedinIcon } from "@/components/brand-icons";
+import { TextScramble } from "@/components/motion-primitives/text-scramble";
 import { heroHighlights, profile } from "@/lib/data";
 
 const socials = [
@@ -36,10 +37,41 @@ export function Hero() {
             </div>
 
             <h1
+              aria-label="Shashank Kumar"
               className="rise mt-7 text-[clamp(2.9rem,6.6vw,5rem)] font-semibold leading-[0.95] tracking-[-0.045em]"
               style={{ animationDelay: "60ms" }}
             >
-              Shashank Kumar<span className="text-accent">.</span>
+              <span className="block">
+                <span className="relative inline-block align-top">
+                  <span className="invisible whitespace-nowrap" aria-hidden="true">
+                    Shashank
+                  </span>
+                  <TextScramble
+                    as="span"
+                    className="absolute inset-0 whitespace-nowrap"
+                    duration={0.84}
+                    speed={0.04}
+                  >
+                    Shashank
+                  </TextScramble>
+                </span>
+              </span>
+              <span className="block">
+                <span className="relative inline-block align-top">
+                  <span className="invisible whitespace-nowrap" aria-hidden="true">
+                    Kumar
+                  </span>
+                  <TextScramble
+                    as="span"
+                    className="absolute inset-0 whitespace-nowrap"
+                    duration={0.84}
+                    speed={0.04}
+                  >
+                    Kumar
+                  </TextScramble>
+                </span>
+                <span className="text-accent">.</span>
+              </span>
             </h1>
 
             <p

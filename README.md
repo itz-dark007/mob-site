@@ -24,14 +24,15 @@ npm start
 app/
   layout.tsx        Fonts, metadata, global shell
   page.tsx          Single-page portfolio (all sections)
-  globals.css       Design tokens, components, animations
+  globals.css       Design tokens, glass effects, themes, animations
   icon.jpeg         Anchor favicon (copied from assets/SK.jpeg)
 assets/
   SK.jpeg           Anchor/dragon logo
   amka.png          Amka wordmark
 components/
-  site-nav.tsx      Sticky navbar, scroll spy, anchor logo and mobile menu
-  amka-logo.tsx     Cropped Amka logo for compact placements
+  site-nav.tsx      Sticky glass nav, scroll spy, theme toggle and scroll progress
+  amka-logo.tsx     Compact SVG Amka wordmark
+  motion-primitives/text-scramble.tsx   Hero name scramble animation
   hero.tsx          Hero + terminal card + highlight strip
   about.tsx         Bio and categorised tech stack
   experience.tsx    Timeline
@@ -51,5 +52,6 @@ Everything textual lives in `lib/data.ts` — profile links, skills, experience,
 
 ## Notes
 
-- The site is dark-only by design; `color-scheme: dark` is set in the layout.
-- Motion respects `prefers-reduced-motion`.
+- The one-click theme button switches between dark and light and remembers the selection locally; dark is the default.
+- The thin green progress bar tracks the page scroll position.
+- Motion effects respect `prefers-reduced-motion`; the theme wipe falls back to an immediate switch when reduced motion is enabled or the browser lacks View Transitions.

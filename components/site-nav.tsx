@@ -1,23 +1,124 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import Image from "next/image";
 import anchorLogo from "@/assets/SK.jpeg";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { navLinks, profile } from "@/lib/data";
 
 export function SiteNav() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("");
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const themeButtonRef = useRef<HTMLButtonElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const [indicator, setIndicator] = useState({ x: 0, y: 0, width: 0, height: 0, visible: false });
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const updateScroll = () => {
+      setScrolled(window.scrollY > 10);
+      const root = document.documentElement;
+      const maxScroll = root.scrollHeight - window.innerHeight;
+      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      const bar = progressRef.current;
+      if (!bar) return;
+      bar.style.setProperty("--scroll-progress", String(progress));
+      bar.setAttribute("aria-valuenow", String(Math.round(progress * 100)));
+    };
+
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    window.addEventListener("resize", updateScroll, { passive: true });
+    const resizeObserver = new ResizeObserver(updateScroll);
+    resizeObserver.observe(document.documentElement);
+    resizeObserver.observe(document.body);
+
+    return () => {
+      window.removeEventListener("scroll", updateScroll);
+      window.removeEventListener("resize", updateScroll);
+      resizeObserver.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = window.localStorage.getItem("portfolio-theme");
+    } catch {
+      // Keep the default theme if storage is unavailable.
+    }
+
+    const initial = saved === "light" || document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    document.documentElement.dataset.theme = initial;
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", initial === "light" ? "#f4f6f8" : "#08090a");
+    setTheme(initial);
+  }, []);
+
+  const toggleTheme = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    const root = document.documentElement;
+    const buttonRect = themeButtonRef.current?.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const layoutWidth = root.clientWidth || window.innerWidth;
+    const layoutHeight = root.clientHeight || window.innerHeight;
+    const originX = buttonRect
+      ? buttonRect.left + buttonRect.width / 2 + (viewport?.offsetLeft ?? 0)
+      : layoutWidth / 2;
+    const originY = buttonRect
+      ? buttonRect.top + buttonRect.height / 2 + (viewport?.offsetTop ?? 0)
+      : layoutHeight / 2;
+    root.style.setProperty("--theme-origin-x", `${((originX / layoutWidth) * 100).toFixed(3)}%`);
+    root.style.setProperty("--theme-origin-y", `${((originY / layoutHeight) * 100).toFixed(3)}%`);
+
+    const applyTheme = () => {
+      root.dataset.theme = next;
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "light" ? "#f4f6f8" : "#08090a");
+      try {
+        window.localStorage.setItem("portfolio-theme", next);
+      } catch {
+        // Theme still changes for this session if storage is unavailable.
+      }
+      setTheme(next);
+    };
+
+    const viewTransitionDocument = document as Document & {
+      startViewTransition?: (update: () => void) => { finished: Promise<void> };
+    };
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (viewTransitionDocument.startViewTransition && !reducedMotion) {
+      const direction = next === "light" ? "to-light" : "to-dark";
+      root.dataset.themeTransition = direction;
+      try {
+        const transition = viewTransitionDocument.startViewTransition(() => flushSync(applyTheme));
+        const clearDirection = () => {
+          if (root.dataset.themeTransition === direction) delete root.dataset.themeTransition;
+        };
+        void transition.finished.then(clearDirection, clearDirection);
+      } catch {
+        delete root.dataset.themeTransition;
+        applyTheme();
+      }
+    } else {
+      applyTheme();
+    }
+  };
+
+  useEffect(() => {
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType === "touch" || !(event.target instanceof Element)) return;
+      const card = event.target.closest<HTMLElement>(".card");
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty("--glass-pointer-x", `${event.clientX - rect.left}px`);
+      card.style.setProperty("--glass-pointer-y", `${event.clientY - rect.top}px`);
+    };
+
+    document.addEventListener("pointermove", onPointerMove, { passive: true });
+    return () => document.removeEventListener("pointermove", onPointerMove);
   }, []);
 
   useEffect(() => {
@@ -84,8 +185,18 @@ export function SiteNav() {
   }, [open]);
 
   return (
-    <header
-      className={`site-nav-glass fixed inset-x-0 top-0 z-50 ${
+    <>
+      <div
+        ref={progressRef}
+        className="scroll-progress"
+        role="progressbar"
+        aria-label="Page scroll progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={0}
+      />
+      <header
+        className={`site-nav-glass fixed inset-x-0 top-0 z-50 ${
         scrolled || open ? "site-nav-glass-active" : ""
       }`}
     >
@@ -111,7 +222,7 @@ export function SiteNav() {
           </span>
         </a>
 
-        <nav ref={navRef} className="relative hidden items-center gap-1 min-[900px]:flex" aria-label="Primary">
+        <nav ref={navRef} className="nav-links relative hidden items-center gap-1 min-[900px]:flex" aria-label="Primary">
           <span
             aria-hidden="true"
             className="nav-glass-indicator nav-glass-active-item"
@@ -130,7 +241,7 @@ export function SiteNav() {
                 href={link.href}
                 aria-current={isActive ? "location" : undefined}
                 className={`relative z-10 rounded-full px-3 py-1.5 text-[0.8rem] transition-colors ${
-                  isActive ? "text-white" : "text-mute hover:text-white"
+                  isActive ? "text-accent" : "text-mute hover:text-accent"
                 }`}
               >
                 {link.label}
@@ -140,6 +251,21 @@ export function SiteNav() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <button
+            ref={themeButtonRef}
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            aria-pressed={theme === "light"}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            className="theme-toggle icon-btn"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Moon className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
           <a
             href={`mailto:${profile.email}`}
             className="btn btn-primary hidden whitespace-nowrap px-3.5 py-2 text-[0.8rem] sm:inline-flex"
@@ -177,7 +303,7 @@ export function SiteNav() {
               href={link.href}
               onClick={() => setOpen(false)}
               className={`flex items-center justify-between rounded-lg px-3 py-2.5 text-sm transition-colors ${
-                active === link.id ? "bg-white/[0.06] text-white" : "text-mute hover:text-white"
+                active === link.id ? "bg-white/[0.06] text-accent" : "text-mute hover:text-accent"
               }`}
             >
               {link.label}
@@ -199,6 +325,7 @@ export function SiteNav() {
           </a>
         </nav>
       </div>
-    </header>
+      </header>
+    </>
   );
 }

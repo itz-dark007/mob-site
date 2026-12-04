@@ -21,7 +21,7 @@ export function AmkaLogo({ compact = false, className = "" }: AmkaLogoProps) {
           x="30"
           y="16"
           textAnchor="middle"
-          fill="#9fc0ff"
+          fill="var(--amka-mark-color, #9fc0ff)"
           fontFamily="Arial, Helvetica, sans-serif"
           fontSize="18"
           fontWeight="700"
