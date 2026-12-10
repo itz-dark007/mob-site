@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { AmkaLogo } from "@/components/amka-logo";
 import { GithubIcon, LinkedinIcon } from "@/components/brand-icons";
+import { TextEffect } from "@/components/motion-primitives/text-effect";
 import { TextScramble } from "@/components/motion-primitives/text-scramble";
 import { heroHighlights, profile } from "@/lib/data";
 
@@ -74,21 +75,52 @@ export function Hero() {
               </span>
             </h1>
 
-            <p
+            <TextEffect
+              as="p"
+              per="word"
+              preset="fade-in-blur"
+              speedReveal={1.1}
+              speedSegment={0.3}
               className="rise mt-5 text-lg font-medium tracking-[-0.015em] text-white/90 md:text-xl"
               style={{ animationDelay: "120ms" }}
             >
               {profile.role}
-            </p>
+            </TextEffect>
 
             <p
               className="rise mt-4 max-w-xl text-pretty text-[0.98rem] leading-relaxed text-mute md:text-base"
               style={{ animationDelay: "180ms" }}
             >
-              1st-year CSE student at Government Engineering College, Ramanagara and{" "}
-              <span className="text-white">Google Student Ambassador</span>. I architect
-              real-time cloud web apps, fine-tune multimodal AI models, and build custom
-              embedded hardware.
+              <TextEffect
+                as="span"
+                per="word"
+                preset="fade-in-blur"
+                speedReveal={1.1}
+                speedSegment={0.3}
+              >
+                {"1st-year CSE student at Government Engineering College, Ramanagara and"}
+              </TextEffect>{" "}
+              <TextEffect
+                as="span"
+                per="word"
+                preset="fade-in-blur"
+                speedReveal={1.1}
+                speedSegment={0.3}
+                delay={0.65}
+                className="text-white"
+              >
+                Google Student Ambassador
+              </TextEffect>
+              <TextEffect
+                as="span"
+                per="word"
+                preset="fade-in-blur"
+                speedReveal={1.1}
+                speedSegment={0.3}
+                delay={0.78}
+              >
+                {". I architect real-time cloud web apps, fine-tune multimodal AI models, and build custom embedded hardware."}
+              </TextEffect>
             </p>
 
             <div
