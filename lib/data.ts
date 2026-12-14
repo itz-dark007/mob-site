@@ -178,6 +178,7 @@ export const projects: Array<{
     description:
       "A functional tap-to-reward recycling prototype built with an NFC-enabled smartphone and an NFC reward card, exploring lightweight incentives for campus recycling without dedicated hardware.",
     stack: ["NFC Hardware", "Mobile Prototyping"],
+    href: "https://nfc-recycling-reward.vercel.app",
     year: "2026",
     metric: "Working prototype",
   },
